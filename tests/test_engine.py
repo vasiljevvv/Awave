@@ -97,7 +97,7 @@ def test_stdout_stays_clean_with_stray_prints(tmp_path):
         "import sys, json\n"
         "sys.path.insert(0, %r)\n"
         "from awave.engine import server\n"
-        "server.HANDLERS['noisy'] = lambda a, p: (print('мусор в stdout'), {'ok': 1})[1]\n"
+        "server.HANDLERS['noisy'] = lambda a, p: (print('stray output in stdout'), {'ok': 1})[1]\n"
         "server.main()\n" % ROOT
     )
     p = subprocess.Popen([sys.executable, "-I", "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=ROOT)
@@ -107,7 +107,7 @@ def test_stdout_stays_clean_with_stray_prints(tmp_path):
     assert json.loads(p.stdout.readline()) == {"type": "result", "id": 1, "data": {"ok": 1}}
     p.stdin.close()
     assert p.wait(timeout=10) == 0
-    assert "мусор" in p.stderr.read().decode("utf-8")
+    assert b"stray output in stdout" in p.stderr.read()
 
 
 def test_numpy_filters_match_scipy():
