@@ -16,6 +16,7 @@ def _wait(app, cond, timeout=120):
     assert cond(), "таймаут"
 
 
+@pytest.mark.timeout(300)
 def test_ui_flow(monkeypatch):
     from PySide6.QtWidgets import QApplication, QMessageBox
 
