@@ -107,7 +107,9 @@ def test_stdout_stays_clean_with_stray_prints(tmp_path):
     assert json.loads(p.stdout.readline()) == {"type": "result", "id": 1, "data": {"ok": 1}}
     p.stdin.close()
     assert p.wait(timeout=10) == 0
-    assert "мусор" in p.stderr.read().decode("utf-8")
+    stderr = p.stderr.read().decode("utf-8")
+    # Windows consoles may escape Cyrillic characters when stderr uses a legacy code page.
+    assert "stdout" in stderr and ("мусор" in stderr or r"\u043c\u0443\u0441\u043e\u0440" in stderr)
 
 
 def test_numpy_filters_match_scipy():
